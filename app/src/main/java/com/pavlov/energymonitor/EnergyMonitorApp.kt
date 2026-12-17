@@ -1,10 +1,12 @@
 package com.pavlov.energymonitor
 
 import android.app.Application
+import com.pavlov.energymonitor.data.AndroidDeviceStatsProvider
 import com.pavlov.energymonitor.data.ApplianceRepository
 import com.pavlov.energymonitor.data.AuthRepository
 import com.pavlov.energymonitor.data.MonitorRepository
 import com.pavlov.energymonitor.data.NetworkNodeRepository
+import com.pavlov.energymonitor.data.ReportRepository
 import com.pavlov.energymonitor.data.local.AppDatabase
 import com.pavlov.energymonitor.data.remote.TokenStore
 import com.pavlov.energymonitor.data.remote.createEnergyApi
@@ -52,4 +54,10 @@ class EnergyMonitorApp : Application() {
 
     /** ПЗ 17-20: один екземпляр на застосунок — щоб слухачі сенсорів не перереєструвались при навігації. */
     val sensorsViewModel by lazy { SensorsViewModel(phoneSensorMonitor, sensorNotifier) }
+
+    /** ПЗ 22-24: файлове сховище журналу показників (CSV/JSON/PDF) у внутрішній пам'яті застосунку. */
+    val reportRepository by lazy { ReportRepository(this) }
+
+    /** ПЗ 26: джерело знімків CPU/пам'яті/батареї. */
+    val deviceStatsProvider by lazy { AndroidDeviceStatsProvider(this) }
 }

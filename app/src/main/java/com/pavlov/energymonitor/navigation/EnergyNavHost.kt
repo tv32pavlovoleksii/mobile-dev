@@ -17,18 +17,23 @@ import com.pavlov.energymonitor.ui.screens.ApplianceFormScreen
 import com.pavlov.energymonitor.ui.screens.AuthScreen
 import com.pavlov.energymonitor.ui.screens.CalculatorScreen
 import com.pavlov.energymonitor.ui.screens.ComponentsScreen
+import com.pavlov.energymonitor.ui.screens.DeviceScreen
 import com.pavlov.energymonitor.ui.screens.MonitorScreen
 import com.pavlov.energymonitor.ui.screens.NetworkDetailScreen
 import com.pavlov.energymonitor.ui.screens.NetworkListScreen
 import com.pavlov.energymonitor.ui.screens.NetworkMapScreen
+import com.pavlov.energymonitor.ui.screens.ReportsScreen
 import com.pavlov.energymonitor.ui.screens.SensorsScreen
 import com.pavlov.energymonitor.viewmodel.ApplianceFormViewModel
 import com.pavlov.energymonitor.viewmodel.AuthViewModel
 import com.pavlov.energymonitor.viewmodel.CalculatorViewModel
+import com.pavlov.energymonitor.viewmodel.DeviceViewModel
 import com.pavlov.energymonitor.viewmodel.MonitorViewModel
 import com.pavlov.energymonitor.viewmodel.NEW_APPLIANCE_ID
+import com.pavlov.energymonitor.viewmodel.ReportsViewModel
 import com.pavlov.energymonitor.viewmodel.SimpleViewModelFactory
 import com.pavlov.energymonitor.viewmodel.rememberAppContainer
+import java.util.Calendar
 
 /**
  * ПЗ 5: навігаційний граф застосунку. [NavHost] пов’язує маршрути з [Routes.kt] та
@@ -102,6 +107,20 @@ fun EnergyNavHost(navController: NavHostController) {
             SensorsScreen(vm = app.sensorsViewModel, modifier = screenModifier)
         }
 
+        composable(Screen.Tab.Reports.route) {
+            val vm: ReportsViewModel = viewModel(
+                factory = SimpleViewModelFactory {
+                    ReportsViewModel(app.reportRepository) { app.monitorRepository.nextLocalReading(currentHour()) }
+                },
+            )
+            ReportsScreen(vm, screenModifier)
+        }
+
+        composable(Screen.Tab.Device.route) {
+            val vm: DeviceViewModel = viewModel(factory = SimpleViewModelFactory { DeviceViewModel(app.deviceStatsProvider) })
+            DeviceScreen(vm, screenModifier)
+        }
+
         composable(
             route = Screen.ApplianceForm.route,
             arguments = listOf(navArgument(Screen.ApplianceForm.ARG_ID) {
@@ -117,3 +136,5 @@ fun EnergyNavHost(navController: NavHostController) {
         }
     }
 }
+
+private fun currentHour(): Int = Calendar.getInstance()[Calendar.HOUR_OF_DAY]

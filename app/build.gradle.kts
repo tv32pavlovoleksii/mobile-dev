@@ -13,6 +13,15 @@ val localProperties = Properties().apply {
 }
 val mapsApiKey: String = localProperties.getProperty("MAPS_API_KEY", "")
 
+// ПЗ 27: дані підпису релізу теж читаються з local.properties (не в git), за тим самим
+// принципом, що й ключ карт вище. Якщо файл keystore не вказано, release-збірка лишається
+// непідписаною, але все одно компілюється — так репозиторій можна зібрати без приватних
+// секретів кожного розробника.
+val releaseStoreFile: String = localProperties.getProperty("RELEASE_STORE_FILE", "")
+val releaseStorePassword: String = localProperties.getProperty("RELEASE_STORE_PASSWORD", "")
+val releaseKeyAlias: String = localProperties.getProperty("RELEASE_KEY_ALIAS", "")
+val releaseKeyPassword: String = localProperties.getProperty("RELEASE_KEY_PASSWORD", "")
+
 android {
     namespace = "com.pavlov.energymonitor"
     compileSdk {
@@ -31,11 +40,26 @@ android {
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
+    signingConfigs {
+        if (releaseStoreFile.isNotBlank()) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             optimization {
                 enable = false
             }
+            if (releaseStoreFile.isNotBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {

@@ -1,11 +1,13 @@
 package com.pavlov.energymonitor.navigation
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.pavlov.energymonitor.viewmodel.NEW_APPLIANCE_ID
@@ -24,9 +26,11 @@ sealed class Screen(val route: String) {
         data object Account : Tab("account", "Акаунт", Icons.Default.Person)         // ПЗ 4, 7
         data object Network : Tab("network", "Мережа", Icons.Default.LocationOn)     // ПЗ 13-16
         data object Sensors : Tab("sensors", "Сенсори", Icons.Default.Notifications) // ПЗ 17-20
+        data object Reports : Tab("reports", "Звіти", Icons.AutoMirrored.Filled.List) // ПЗ 22-24
+        data object Device : Tab("device", "Пристрій", Icons.Default.Settings)       // ПЗ 21, 26
 
         companion object {
-            val all = listOf(Monitor, Calculator, Modes, Account, Network, Sensors)
+            val all = listOf(Monitor, Calculator, Modes, Account, Network, Sensors, Reports, Device)
         }
     }
 
